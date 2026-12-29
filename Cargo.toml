@@ -1,16 +1,21 @@
 # vgc — the Nix garbage collector, in Voltaic.
 #
-# Standalone crate (own Cargo.lock, empty [workspace]) so buildRustPackage vendors
-# it on its own and it never contends with rust/Cargo.toml's members or lockfile.
-[workspace]
 
 [package]
-name = "vgc"
+name = "id_vgc"
 version = "0.1.0"
 edition = "2024"
 authors = ["Industrial"]
 description = "Nix garbage collector: plans exactly what nix-collect-garbage would delete"
 license = "MIT"
+repository = "https://github.com/Industrial/id_vgc"
+homepage = "https://github.com/Industrial/id_vgc"
+readme = "README.md"
+keywords = ["nix", "gc", "garbage-collection", "nixos", "voltaic"]
+categories = ["command-line-utilities"]
+# The crate is the Rust and Voltaic sources; the Nix and devenv files are for
+# the repository, not for crates.io.
+include = ["src/**", "build.rs", "Cargo.toml", "Cargo.lock", "README.md", "LICENSE", "CHANGELOG.md"]
 publish = false
 build = "build.rs"
 
@@ -18,7 +23,7 @@ build = "build.rs"
 # Effects, typed errors and the run edge. Fleet-wide pin.
 id_effect = "=0.13.0"
 # Store-path primitives shared by the Voltaic store tools (rust/tools/nix-store-core).
-nix-store-core = { path = "../nix-store-core" }
+nix-store-core = { package = "id_vstore", version = "=0.1.0" }
 rusqlite = { version = "0.37", features = ["bundled"] }
 # Safe unshare / mount / statvfs: the private mount namespace in which the
 # read-only store bind is remounted writable (src/mounts.vlt).
@@ -32,8 +37,8 @@ nix = { version = "0.30", default-features = false, features = [
 # 0.2.0 has silent miscompiles that 0.2.1 fixes, and the surface still moves
 # between minors.
 [build-dependencies]
-voltaic-driver = "=0.3.0"
-voltaic-diag = "=0.3.0"
+voltaic-driver = "=3.1.0"
+voltaic-diag = "=3.1.0"
 
 [lib]
 name = "vgc"
