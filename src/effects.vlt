@@ -2,7 +2,7 @@
 -- database, the root scan, the store directory, a nix subprocess) runs as an
 -- id_effect `Effect` with one typed error, and `cli.vlt` composes them. The
 -- planning modules stay pure functions.
-import id_effect::{Cause, Effect, fail, succeed, suspend}
+import id_effect::{Cause, Effect, from_result, suspend}
 
 -- What can stop a collection, by where it happened.
 @derive Debug
@@ -32,9 +32,7 @@ instance std::error::Error GcError
 
 -- A Result as an effect, its error typed by `kind`.
 pub lift : given <A: Send + 'static, K: FnOnce(String) -> GcError> Result A String -> K -> Effect A GcError
-lift r kind =
-  | r is Ok a  = succeed a
-  | r is Err e = fail $ kind e
+lift r kind = from_result $ r.map_err kind
 
 -- A fallible step, deferred until the effect runs.
 pub step : given <A: Send + 'static, F: FnOnce() -> Result<A, String> + Send + 'static, K: FnOnce(String) -> GcError + Send + 'static> F -> K -> Effect A GcError
